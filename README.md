@@ -1,18 +1,18 @@
-# Simulação 3D de colisões entre esferas
+# 3D Sphere Collision Simulation
 
-Trabalho de simulação de colisões ("bolas de sinuca"). Esferas com posições e velocidades aleatórias se movem dentro de uma caixa cúbica e colidem entre si e com as paredes, com colisões perfeitamente elásticas. Escrito em C com a biblioteca [raylib](https://www.raylib.com/).
+Sphere collision simulation ("billiard balls") assignment. Spheres with random positions and velocities move inside a cubic box and collide with each other and with the walls, using perfectly elastic collisions. Written in C with the [raylib](https://www.raylib.com/) library.
 
-Vídeo explicando o código: [COLOQUE O LINK DO YOUTUBE AQUI]
+Video explaining the code: [PUT THE YOUTUBE LINK HERE]
 
-## Como compilar e rodar
+## Building and running
 
-Precisa da raylib 5.x. O jeito mais simples é um projeto CMake que baixe a raylib (como no CLion), ou, com a raylib instalada no MinGW:
+Requires raylib 5.x. The easiest way is a CMake project that downloads raylib (as CLion does), or, with raylib installed for MinGW:
 
 ```
 gcc main.c -o simulador -lraylib -lopengl32 -lgdi32 -lwinmm -lm
 ```
 
-O programa lê o arquivo `config.txt` da pasta **de onde ele é executado**. Se o arquivo não existir, ele pergunta os valores no terminal antes de abrir a janela (Enter mantém o valor padrão).
+The program reads `config.txt` from the folder **it is run from**. If the file does not exist, it asks for the values in the terminal before opening the window (pressing Enter keeps the default value).
 
 ## config.txt
 
@@ -26,38 +26,38 @@ caixa = 8.0
 raio = 0.8
 ```
 
-Mantenha os espaços em volta do `=` e use ponto como separador decimal.
+Keep the spaces around the `=` and use a dot as the decimal separator. The keys are in Portuguese, matching the code.
 
-| Parâmetro | Significado | Unidade |
+| Parameter | Meaning | Unit |
 | :--- | :--- | :--- |
-| `num_esferas` | quantidade de esferas (2 a 2000) | |
-| `largura`, `altura` | tamanho da janela | pixels |
-| `vel_media` | módulo médio da velocidade inicial | m/s |
-| `dt` | intervalo de tempo de integração | s |
-| `caixa` | metade do lado do cubo | m |
-| `raio` | raio das esferas | m |
+| `num_esferas` | number of spheres (2 to 2000) | |
+| `largura`, `altura` | window width and height | pixels |
+| `vel_media` | average magnitude of the initial velocity | m/s |
+| `dt` | integration time step | s |
+| `caixa` | half of the cube's side length | m |
+| `raio` | sphere radius | m |
 
-As unidades são só uma referência (SI, massa de 1 kg por esfera). Como a colisão é elástica, a física é a mesma em qualquer escala.
+The units are only a reference (SI, with a mass of 1 kg per sphere). Since the collisions are elastic, the physics is the same at any scale.
 
-## Controles
+## Controls
 
-| Tecla / mouse | Ação |
+| Key / mouse | Action |
 | :--- | :--- |
-| `Espaço` | pausa |
-| `S` | câmera lenta (1/4 do `dt`) |
-| `R` | reinicia a simulação |
-| `C` | liga/desliga a rotação automática da câmera |
-| Botão esquerdo + arrastar | gira a câmera |
-| Roda do mouse | zoom |
+| `Space` | pause |
+| `S` | slow motion (1/4 of `dt`) |
+| `R` | restart the simulation |
+| `C` | toggle automatic camera rotation |
+| Left button + drag | rotate the camera |
+| Mouse wheel | zoom |
 
-Na tela aparecem FPS, número de esferas, energia cinética total e colisões do frame. A energia deve ficar praticamente constante. Esferas que colidem acendem em amarelo por um instante.
+The screen shows FPS, number of spheres, total kinetic energy and collisions in the current frame. The energy should stay practically constant. Spheres that collide flash yellow for a moment.
 
-## Como funciona
+## How it works
 
-- As posições e velocidades ficam em vetores de tamanho N (`x, y, z, vx, vy, vz`).
-- A cada frame: `x = x + vx * dt` (e igual para `y` e `z`), depois testa as paredes e todos os pares de esferas.
-- Colisão entre esferas: a normal `n` vai de um centro ao outro e `vn` é a velocidade relativa na direção de `n`. Se `vn < 0` as esferas estão se aproximando, e como as massas são iguais e a colisão é elástica elas trocam as componentes da velocidade na direção de `n`. A componente perpendicular não muda.
-- Como o `dt` é fixo, as esferas se penetram um pouco antes da detecção. Para corrigir, calcula-se o instante exato do contato (equação do 2º grau), a colisão é aplicada nesse instante e o resto do passo é refeito com as velocidades novas.
-- O shader (iluminação difusa e brilho) é só visual e não interfere na física.
+- Positions and velocities are stored in arrays of size N (`x, y, z, vx, vy, vz`).
+- Every frame: `x = x + vx * dt` (and the same for `y` and `z`), then the walls and all sphere pairs are checked.
+- Sphere-sphere collision: the normal `n` points from one center to the other, and `vn` is the relative velocity along `n`. If `vn < 0` the spheres are approaching, and since the masses are equal and the collision is elastic, they swap their velocity components along `n`. The perpendicular component does not change.
+- Since `dt` is fixed, spheres penetrate each other slightly before the collision is detected. To correct this, the exact contact time is computed (a quadratic equation), the collision is applied at that instant, and the rest of the step is redone with the new velocities.
+- The shader (diffuse lighting and specular highlight) is only visual and does not affect the physics.
 
-Limitação: a checagem de colisões testa todos os pares, então o custo cresce com o quadrado de N.
+Limitation: collision detection checks every pair, so the cost grows with the square of N.
