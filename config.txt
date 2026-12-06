@@ -1,0 +1,7 @@
+num_esferas = 20
+largura = 1280
+altura = 720
+vel_media = 8
+caixa = 8
+raio = 0.8
+dt = 0.016
