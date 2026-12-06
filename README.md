@@ -1,30 +1,22 @@
-# 3D Sphere Collision Simulation
+# Simulação 3D de colisões entre esferas
 
-A real-time 3D elastic collision simulation built in C using [raylib](https://www.raylib.com/) and custom GLSL shaders[cite: 1].
+Trabalho de simulação de colisões ("bolas de sinuca"). Esferas com posições e velocidades aleatórias se movem dentro de uma caixa cúbica e colidem entre si e com as paredes, com colisões perfeitamente elásticas. Escrito em C com a biblioteca [raylib](https://www.raylib.com/).
 
-## Features
+Vídeo explicando o código: [COLOQUE O LINK DO YOUTUBE AQUI]
 
-- 3D elastic sphere-to-sphere and wall collisions inside a cubic bounding box[cite: 1].
-- Custom Blinn-Phong lighting shader with collision color flash feedback[cite: 1].
-- Real-time metrics overlay (FPS, sphere count, total kinetic energy, collisions per frame)[cite: 1].
-- External `config.txt` file support with interactive terminal fallback[cite: 1].
+## Como compilar e rodar
 
-## Controls
+Precisa da raylib 5.x. O jeito mais simples é um projeto CMake que baixe a raylib (como no CLion), ou, com a raylib instalada no MinGW:
 
-| Key / Input | Action |
-| :--- | :--- |
-| `Space` | Pause / Resume simulation[cite: 1] |
-| `S` | Toggle slow motion (`0.25x` speed)[cite: 1] |
-| `R` | Reset simulation[cite: 1] |
-| `C` | Toggle automatic camera rotation[cite: 1] |
-| `Left Click + Drag` | Orbit camera[cite: 1] |
-| `Mouse Scroll` | Zoom in / out[cite: 1] |
+```
+gcc main.c -o simulador -lraylib -lopengl32 -lgdi32 -lwinmm -lm
+```
 
-## Configuration (`config.txt`)
+O programa lê o arquivo `config.txt` da pasta **de onde ele é executado**. Se o arquivo não existir, ele pergunta os valores no terminal antes de abrir a janela (Enter mantém o valor padrão).
 
-You can customize the simulation by editing `config.txt` in the root directory[cite: 1]:
+## config.txt
 
-```ini
+```
 num_esferas = 80
 largura = 1280
 altura = 720
@@ -32,3 +24,40 @@ vel_media = 8.0
 dt = 0.016
 caixa = 8.0
 raio = 0.8
+```
+
+Mantenha os espaços em volta do `=` e use ponto como separador decimal.
+
+| Parâmetro | Significado | Unidade |
+| :--- | :--- | :--- |
+| `num_esferas` | quantidade de esferas (2 a 2000) | |
+| `largura`, `altura` | tamanho da janela | pixels |
+| `vel_media` | módulo médio da velocidade inicial | m/s |
+| `dt` | intervalo de tempo de integração | s |
+| `caixa` | metade do lado do cubo | m |
+| `raio` | raio das esferas | m |
+
+As unidades são só uma referência (SI, massa de 1 kg por esfera). Como a colisão é elástica, a física é a mesma em qualquer escala.
+
+## Controles
+
+| Tecla / mouse | Ação |
+| :--- | :--- |
+| `Espaço` | pausa |
+| `S` | câmera lenta (1/4 do `dt`) |
+| `R` | reinicia a simulação |
+| `C` | liga/desliga a rotação automática da câmera |
+| Botão esquerdo + arrastar | gira a câmera |
+| Roda do mouse | zoom |
+
+Na tela aparecem FPS, número de esferas, energia cinética total e colisões do frame. A energia deve ficar praticamente constante. Esferas que colidem acendem em amarelo por um instante.
+
+## Como funciona
+
+- As posições e velocidades ficam em vetores de tamanho N (`x, y, z, vx, vy, vz`).
+- A cada frame: `x = x + vx * dt` (e igual para `y` e `z`), depois testa as paredes e todos os pares de esferas.
+- Colisão entre esferas: a normal `n` vai de um centro ao outro e `vn` é a velocidade relativa na direção de `n`. Se `vn < 0` as esferas estão se aproximando, e como as massas são iguais e a colisão é elástica elas trocam as componentes da velocidade na direção de `n`. A componente perpendicular não muda.
+- Como o `dt` é fixo, as esferas se penetram um pouco antes da detecção. Para corrigir, calcula-se o instante exato do contato (equação do 2º grau), a colisão é aplicada nesse instante e o resto do passo é refeito com as velocidades novas.
+- O shader (iluminação difusa e brilho) é só visual e não interfere na física.
+
+Limitação: a checagem de colisões testa todos os pares, então o custo cresce com o quadrado de N.
